@@ -77,11 +77,54 @@ public/brand/          Cool Macha logo (black and white versions)
 
 The 26 products and their mockup images are **placeholders** with original lettering. Replace them with real products and photos from the admin panel before launch. To regenerate the mockups (optional, needs Python): `pip install cairocffi pillow fonttools brotli && npm run images`.
 
-## Before going live (Cloudflare)
+## Deploying to Cloudflare (GitHub Actions)
 
-1. Postgres database (e.g. Neon, Singapore region), then set `DATABASE_URL` and run `npm run db:setup`
-2. Cloudflare R2 bucket for admin image uploads (`src/lib/storage.ts`)
-3. HitPay account: set `HITPAY_API_KEY`, `HITPAY_SALT`, `HITPAY_SANDBOX=false`, and register the webhook `https://YOUR-DOMAIN/api/webhooks/hitpay` (event `payment_request.completed`)
-4. Set a long random `AUTH_SECRET`, `NEXT_PUBLIC_SITE_URL`, and a real admin password
-5. Update `src/lib/site.ts` (WhatsApp number, email, social links) and review policy texts in `src/lib/pages.tsx`
-6. Order confirmation emails (e.g. Resend) and Cloudflare Turnstile on login/reviews
+Every push to `main` runs `.github/workflows/deploy.yml`, which:
+1. type-checks the code
+2. updates the database (migrations; demo products and admin account only on the very first run)
+3. builds the site for Cloudflare Workers (`@opennextjs/cloudflare`)
+4. creates the `cool-macha-media` R2 bucket for uploaded images (first run only)
+5. deploys the Worker and uploads the app secrets
+
+Pull requests run `.github/workflows/ci.yml` (type check + build) without deploying.
+
+### One-time setup
+
+**1. Database:** create a free Postgres database at [neon.tech](https://neon.tech), region **AWS Asia Pacific (Singapore)**. Copy the connection string.
+
+**2. Cloudflare:**
+- Account ID: Cloudflare dashboard → Workers & Pages → right-hand sidebar.
+- R2: open R2 once in the dashboard and enable it (free tier; Cloudflare may ask for a payment method).
+- API token: My Profile → API Tokens → Create Token → **"Edit Cloudflare Workers"** template. Make sure it includes *Workers R2 Storage: Edit*.
+
+**3. GitHub:** repo → Settings → Environments → create **`production`**, then add:
+
+| Type | Name | Value |
+|---|---|---|
+| Secret | `CLOUDFLARE_API_TOKEN` | token from step 2 |
+| Secret | `CLOUDFLARE_ACCOUNT_ID` | account ID from step 2 |
+| Secret | `DATABASE_URL` | Neon connection string |
+| Secret | `AUTH_SECRET` | long random text (e.g. `openssl rand -base64 32`) |
+| Secret | `ADMIN_EMAIL` | your admin login email |
+| Secret | `ADMIN_PASSWORD` | strong admin password |
+| Secret | `HITPAY_API_KEY` | from HitPay (leave out until you have it; test payment page is used meanwhile) |
+| Secret | `HITPAY_SALT` | from HitPay |
+| Variable | `SITE_URL` | `https://cool-macha.<your-subdomain>.workers.dev` at first, later your domain |
+| Variable | `HITPAY_SANDBOX` | `true` for testing, `false` when live |
+
+**4. Deploy:** push to `main`, or Actions tab → *Deploy to Cloudflare* → *Run workflow*. The site URL is shown at the end of the Deploy step.
+
+**5. Custom domain (later):** Cloudflare → Workers & Pages → `cool-macha` → Settings → Domains & Routes → add e.g. `coolmacha.my`. Then update the `SITE_URL` variable and redeploy.
+
+**6. HitPay webhook:** HitPay Dashboard → Developers → Webhook Endpoints → add `https://YOUR-DOMAIN/api/webhooks/hitpay` (event `payment_request.completed`).
+
+### Test the Cloudflare build on your computer
+
+```bash
+npm run cf:preview     # needs a real DATABASE_URL in .dev.vars
+```
+
+### Still to do before launch
+- Update `src/lib/site.ts` (WhatsApp number, email, social links) and review policy texts in `src/lib/pages.tsx`
+- Replace demo products with real ones
+- Order confirmation emails (e.g. Resend) and Cloudflare Turnstile on login/reviews

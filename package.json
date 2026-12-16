@@ -9,13 +9,18 @@
     "db:generate": "drizzle-kit generate",
     "db:setup": "tsx scripts/setup-db.ts",
     "db:reset": "tsx scripts/setup-db.ts --reset",
-    "images": "python3 scripts/generate_images.py"
+    "images": "python3 scripts/generate_images.py",
+    "cf:build": "opennextjs-cloudflare build",
+    "cf:preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview",
+    "cf:deploy": "opennextjs-cloudflare build && opennextjs-cloudflare deploy",
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "@electric-sql/pglite": "^0.6.3",
     "@fontsource/anton": "^5.3.1",
     "@fontsource/montserrat": "^5.3.1",
     "@neondatabase/serverless": "^1.2.2",
+    "@opennextjs/cloudflare": "^1.21.1",
     "drizzle-orm": "^0.45.4",
     "jose": "^6.3.1",
     "lucide-react": "^1.93.0",
@@ -34,7 +39,8 @@
     "postcss": "^8.5.35",
     "tailwindcss": "^4.3.5",
     "tsx": "^4.23.16",
-    "typescript": "^5.9.3"
+    "typescript": "^5.9.3",
+    "wrangler": "^4.174.0"
   },
   "engines": {
     "node": ">=20.12"

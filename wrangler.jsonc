@@ -1,0 +1,21 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // Cloudflare Worker that serves the whole store (built by @opennextjs/cloudflare)
+  "name": "cool-macha",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+  "r2_buckets": [
+    {
+      // Product images uploaded from the admin panel (served at /media/...)
+      "binding": "MEDIA",
+      "bucket_name": "cool-macha-media"
+    }
+  ],
+  "observability": { "enabled": true }
+  // Secrets (DATABASE_URL, AUTH_SECRET, HITPAY_*) are uploaded by the GitHub Action.
+}
