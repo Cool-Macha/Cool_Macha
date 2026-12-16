@@ -1,0 +1,13 @@
+node_modules
+.next
+.data
+.cache
+.env
+.env.local
+.dev.vars
+.open-next
+.wrangler
+*.tsbuildinfo
+next-env.d.ts
+public/uploads/*
+!public/uploads/.gitkeep
