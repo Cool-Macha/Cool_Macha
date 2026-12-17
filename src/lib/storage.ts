@@ -2,13 +2,14 @@ import "server-only";
 
 type R2Like = { put: (key: string, body: ArrayBuffer, opts?: { httpMetadata?: { contentType?: string } }) => Promise<unknown> };
 
-async function mediaBucket(): Promise<R2Like | null> {
+/** "local" = running with `next dev`/`next start`; otherwise we're on Cloudflare (bucket may be missing). */
+async function mediaBucket(): Promise<R2Like | null | "local"> {
   try {
     const { getCloudflareContext } = await import("@opennextjs/cloudflare");
     const env = getCloudflareContext().env as unknown as { MEDIA?: R2Like };
     return env.MEDIA ?? null;
   } catch {
-    return null; // not running on Cloudflare (local `next dev`)
+    return "local";
   }
 }
 
@@ -25,7 +26,10 @@ export async function saveUpload(file: File): Promise<string> {
   const data = await file.arrayBuffer();
 
   const bucket = await mediaBucket();
-  if (bucket) {
+  if (bucket === null) {
+    throw new Error("Image upload isn't turned on yet (R2). Paste image links in the Images box instead.");
+  }
+  if (bucket !== "local") {
     await bucket.put(`uploads/${name}`, data, { httpMetadata: { contentType: file.type || undefined } });
     return `/media/uploads/${name}`;
   }

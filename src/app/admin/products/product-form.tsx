@@ -22,7 +22,7 @@ export function ProductForm({ p, categories, collections, saved }: { p: ProductF
           <label className="label">Images (one URL per line; first is the main photo)</label>
           <textarea name="images" defaultValue={p.images.join("\n")} rows={3} className="input font-mono text-xs" />
           <div className="flex gap-2 mt-2 flex-wrap">{p.images.map((src) => <img key={src} src={src} alt="" className="size-16 rounded object-cover border border-line" />)}</div>
-          <label className="label mt-3">Upload new images</label>
+          <label className="label mt-3">Upload new images <span className="font-normal text-muted">(on the live site this needs R2 turned on; otherwise paste links above)</span></label>
           <input type="file" name="uploads" accept="image/*" multiple className="text-sm" />
         </div>
         <div><label className="label">Video URL for “Watch & Shop” (optional, .mp4)</label><input name="videoUrl" defaultValue={p.videoUrl ?? ""} className="input" /></div>

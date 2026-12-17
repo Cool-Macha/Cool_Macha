@@ -9,13 +9,12 @@
     "directory": ".open-next/assets",
     "binding": "ASSETS"
   },
-  "r2_buckets": [
-    {
-      // Product images uploaded from the admin panel (served at /media/...)
-      "binding": "MEDIA",
-      "bucket_name": "cool-macha-media"
-    }
-  ],
+  // R2 (admin image uploads) is OFF for now. To turn it on later:
+  //   1. Enable R2 in the Cloudflare dashboard
+  //   2. Uncomment the block below and push to main (the bucket is created automatically)
+  // "r2_buckets": [
+  //   { "binding": "MEDIA", "bucket_name": "cool-macha-media" }
+  // ],
   "observability": { "enabled": true }
   // Secrets (DATABASE_URL, AUTH_SECRET, HITPAY_*) are uploaded by the GitHub Action.
 }

@@ -83,7 +83,7 @@ Every push to `main` runs `.github/workflows/deploy.yml`, which:
 1. type-checks the code
 2. updates the database (migrations; demo products and admin account only on the very first run)
 3. builds the site for Cloudflare Workers (`@opennextjs/cloudflare`)
-4. creates the `cool-macha-media` R2 bucket for uploaded images (first run only)
+4. creates the `cool-macha-media` R2 bucket for uploaded images (only once R2 is turned on)
 5. deploys the Worker and uploads the app secrets
 
 Pull requests run `.github/workflows/ci.yml` (type check + build) without deploying.
@@ -94,8 +94,8 @@ Pull requests run `.github/workflows/ci.yml` (type check + build) without deploy
 
 **2. Cloudflare:**
 - Account ID: Cloudflare dashboard → Workers & Pages → right-hand sidebar.
-- R2: open R2 once in the dashboard and enable it (free tier; Cloudflare may ask for a payment method).
-- API token: My Profile → API Tokens → Create Token → **"Edit Cloudflare Workers"** template. Make sure it includes *Workers R2 Storage: Edit*.
+- R2 is **optional**. Without it, add product photos as image links in the admin panel. To turn on uploads later: enable R2 in the dashboard (asks for a card; free tier), uncomment `r2_buckets` in `wrangler.jsonc`, and push.
+- API token: My Profile → API Tokens → Create Token → **"Edit Cloudflare Workers"** template. (Add *Workers R2 Storage: Edit* when you turn on R2.)
 
 **3. GitHub:** repo → Settings → Environments → create **`production`**, then add:
 

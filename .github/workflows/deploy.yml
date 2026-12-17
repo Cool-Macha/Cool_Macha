@@ -61,8 +61,13 @@ jobs:
           NEXT_PUBLIC_SITE_URL: ${{ vars.SITE_URL }}
         run: npx opennextjs-cloudflare build
 
-      - name: Create image bucket (first run only)
-        run: npx wrangler r2 bucket create cool-macha-media || echo "Bucket already exists"
+      - name: Create image bucket (only when R2 is turned on in wrangler.jsonc)
+        run: |
+          if grep -qE '^\s*"r2_buckets"' wrangler.jsonc; then
+            npx wrangler r2 bucket create cool-macha-media || echo "Bucket already exists"
+          else
+            echo "R2 not enabled yet; skipping."
+          fi
 
       - name: Deploy
         run: npx opennextjs-cloudflare deploy
